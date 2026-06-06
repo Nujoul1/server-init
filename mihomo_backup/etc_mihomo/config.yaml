@@ -1,0 +1,75 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+external-controller: 127.0.0.1:9090
+secret: ""
+
+profile:
+  store-selected: true
+  store-fake-ip: false
+
+dns:
+  enable: false
+
+proxies:
+  - name: my-vps-la-reality
+    type: vless
+    server: 97.64.20.221
+    port: 443
+    uuid: 3bb37c0e-6b0d-43fa-9526-dd15300c3c0c
+    udp: true
+    tls: true
+    flow: xtls-rprx-vision
+    client-fingerprint: chrome
+    servername: www.cloudflare.com
+    reality-opts:
+      public-key: g-fVtvX_8nm0f0ykKcH6obgheWL-BOcYUd4QUl0kGD8
+      short-id: 83cbf40d372d3e71
+
+proxy-providers:
+  airport:
+    type: http
+    url: "https://b.bbydy.org/api/bby/client/subscribe?token=4846e714e46537cdd50d8345bd387c40"
+    path: ./proxy_providers/airport.yaml
+    interval: 3600
+    proxy: GLOBAL
+    header:
+      User-Agent:
+        - "Clash.Meta"
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      timeout: 5000
+      lazy: true
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies:
+      - AUTO
+      - my-vps-la-reality
+      - DIRECT
+    use:
+      - airport
+
+  - name: AUTO
+    type: url-test
+    use:
+      - airport
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    timeout: 5000
+    tolerance: 50
+
+rules:
+  - GEOIP,CN,DIRECT
+  - GEOSITE,CN,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - MATCH,PROXY
